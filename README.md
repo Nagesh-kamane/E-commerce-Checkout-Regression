@@ -4,6 +4,8 @@ A browser-based QA project that compares two checkout builds against the same 16
 
 **Python 3.10+ · Playwright · Chromium · JavaScript · CSV**
 
+[Download the project ZIP](https://github.com/Nagesh-kamane/E-commerce-Checkout-Regression/archive/refs/heads/main.zip) · Extract it and open `index.html` in your browser.
+
 ![Checkout showing the incorrect delivery charge at the free shipping threshold](preview.png)
 
 ## Results
@@ -23,6 +25,12 @@ Download and extract the repository. Open [index.html](index.html) in a browser.
 2. Click **Calculate total**. Two items at ₹250 qualify for free delivery. The application displays ₹549 instead of ₹500.
 3. Select **Fixed build** and verify that the total drops to ₹500.
 4. Try **C14** with the same quantity and the SAVE10 coupon. Delivery still qualifies because the threshold applies before the discount. The expected total is ₹450.
+
+## Compare a custom checkout
+
+Enter quantity **2** and coupon **save10**, then calculate. The original build rejects the lowercase code. The corrected build applies a ₹50 discount and free delivery, for a final price of ₹450. Switch builds without losing your inputs.
+
+**Download test evidence** saves both itemized quotes and the inputs as JSON. Custom values have no independent expected result, so the report leaves that field empty. **Export CSV** always includes the complete saved suite for the selected build.
 
 ## Test design
 

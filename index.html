@@ -510,20 +510,34 @@ footer {
         font-size: 16px
     }
 }
+#compare table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
+#compare td,#compare th{padding:6px 3px;text-align:right;border-bottom:1px solid var(--grey);overflow-wrap:anywhere}
+#compare th:first-child{text-align:left}
+#compare tr:last-child td{font-weight:bold;color:#4334b0}
+#report{width:100%;font-size:13px;color:var(--purple)}
+.list{max-height:713px}
+@media(max-width:830px){.list{max-height:240px}}
 </style>
 <header><div><div class="brand"><svg viewBox="0 0 32 32" fill="none"><rect x="1" y="1" width="30" height="30" rx="9" fill="#8474ff"/><path d="M8 16l5 5L24 10" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>QA Studio</div><span>Practice data</span></div></header>
 <main id="app"></main>
 <script>
-// The original build contains two deliberate faults to practice retesting.
-function quote(raw, code, fixed) {
+// Prices use whole rupees. The original build deliberately reproduces QA-01 and QA-02.
+function price(raw, code, fixed) {
   const qty = Number(raw);
-  if (!Number.isInteger(qty) || qty < 1 || qty > 5) return 'Invalid quantity';
+  if (!Number.isInteger(qty) || qty < 1 || qty > 5)
+    return {result: 'Invalid quantity'};
   const coupon = code.trim();
   const key = fixed ? coupon.toUpperCase() : coupon;
-  if (key && key !== 'SAVE10') return 'Invalid coupon';
+  if (key && key !== 'SAVE10') return {result: 'Invalid coupon'};
   const subtotal = 250 * qty;
+  const discount = key ? subtotal / 10 : 0;
   const free = fixed ? subtotal >= 500 : subtotal > 500;
-  return String(subtotal - (key ? subtotal / 10 : 0) + (free ? 0 : 49));
+  const shipping = free ? 0 : 49;
+  return {subtotal, discount, shipping, result: String(subtotal - discount + shipping)};
+}
+
+function quote(raw, code, fixed) {
+  return price(raw, code, fixed).result;
 }
 
 const cases = [{"id": "C01", "requirement": "R1", "scenario": "Minimum basket", "quantity": "1", "promo": "", "expected": "299"}, {"id": "C02", "requirement": "R1", "scenario": "Empty basket", "quantity": "0", "promo": "", "expected": "Invalid quantity"}, {"id": "C03", "requirement": "R1", "scenario": "Negative quantity", "quantity": "-1", "promo": "", "expected": "Invalid quantity"}, {"id": "C04", "requirement": "R1", "scenario": "Maximum basket", "quantity": "5", "promo": "", "expected": "1250"}, {"id": "C05", "requirement": "R1", "scenario": "Over the limit", "quantity": "6", "promo": "", "expected": "Invalid quantity"}, {"id": "C06", "requirement": "R1", "scenario": "Fractional units", "quantity": "1.5", "promo": "", "expected": "Invalid quantity"}, {"id": "C07", "requirement": "R1", "scenario": "Blank quantity", "quantity": "", "promo": "", "expected": "Invalid quantity"}, {"id": "C08", "requirement": "R2", "scenario": "Free delivery at threshold", "quantity": "2", "promo": "", "expected": "500"}, {"id": "C09", "requirement": "R2", "scenario": "Above free delivery threshold", "quantity": "3", "promo": "", "expected": "750"}, {"id": "C10", "requirement": "R3", "scenario": "Discount below threshold", "quantity": "1", "promo": "SAVE10", "expected": "274"}, {"id": "C11", "requirement": "R3", "scenario": "Lowercase coupon", "quantity": "3", "promo": "save10", "expected": "675"}, {"id": "C12", "requirement": "R3", "scenario": "Unknown coupon", "quantity": "3", "promo": "VIP", "expected": "Invalid coupon"}, {"id": "C13", "requirement": "R3", "scenario": "Maximum basket with discount", "quantity": "5", "promo": "SAVE10", "expected": "1125"}, {"id": "C14", "requirement": "R3", "scenario": "Discount at delivery threshold", "quantity": "2", "promo": "SAVE10", "expected": "450"}, {"id": "C15", "requirement": "R3", "scenario": "Mixed case coupon", "quantity": "4", "promo": "Save10", "expected": "900"}, {"id": "C16", "requirement": "R3", "scenario": "Outer spaces ignored", "quantity": "3", "promo": " SAVE10 ", "expected": "675"}];
@@ -558,7 +572,7 @@ function page() {
   const passed = rows.filter(r => r.expected === r.actual).length,
     n = rows.length;
   app.innerHTML = '<div class="row"><div><h1>' + ('Checkout regression') + '</h1><p>' + ('Reproduce checkout defects and retest the corrected build.') + '</p></div><button id="export" class="small">↓ &nbsp;Export ' + ('CSV') + '</button></div><div class="stats">' + card('Test cases', n, 1) + card('Passed', passed, passed / n) + card('Failed', n - passed, 1 - passed / n) + card('Pass rate', Math.round(100 * passed / n) + '%', passed / n) + '</div><div class="grid"><section><div class="bar"><h2>' + ('Test scenarios') + '</h2><select aria-label="Filter cases" id="filter">' + ('<option value="all">All results</option><option value="pass">Passed</option><option value="fail">Failed</option>') + '</select></div><div class="list"></div></section><section id="case"></section></div><div id="docs"></div>';
-  $('#export').onclick = () => download('checkout-' + (fixed ? 'fixed' : 'original') + '.csv', [Object.keys(rows[0]), ...rows.map(Object.values)].map(r => r.map(x => JSON.stringify(x)).join(',')).join('\r\n'));
+  $('#export').onclick = () => download('checkout-' + (fixed ? 'fixed' : 'original') + '.csv', [Object.keys(rows[0]), ...rows.map(Object.values)].map(r => r.map(x => '"' + String(x).replaceAll('"','""') + '"').join(',')).join('\r\n'));
   $('#filter').value = filter;
   $('#filter').onchange = e => {
     filter = e.target.value;
@@ -587,29 +601,55 @@ function page() {
       panel.innerHTML = '<div class="pad">Choose another filter to inspect a test.</div>';
       return
     }
-    panel.innerHTML = '<div class="bar"><h2>Try checkout</h2><span class="pill">' + r.id + ' · ' + r.requirement + '</span></div><div class="pad"><h3>' + escapeHtml(r.scenario) + '</h3><p>₹250 per item · Free delivery from ₹500 before discounts.</p><div class="seg"><button id="old" class="' + (!fixed ? 'on' : '') + '">Original build</button><button id="new" class="' + (fixed ? 'on' : '') + '">Fixed build</button></div><form><div class="pair"><label>Quantity<input id="qty" type="number" step="any"></label><label>Coupon code<input id="promo" placeholder="Optional"></label></div><button class="primary">Calculate total</button></form><div class="result" aria-live="polite"></div><p id="hint" class="under"></p></div>';
+    panel.innerHTML = '<div class="bar"><h2>Try checkout</h2><span class="pill">' + r.id + ' · ' + r.requirement + '</span></div><div class="pad"><h3>' + escapeHtml(r.scenario) + '</h3><p>₹250 per item · Free delivery from ₹500 before discounts.</p><div class="seg"><button id="old" class="' + (!fixed ? 'on' : '') + '">Original build</button><button id="new" class="' + (fixed ? 'on' : '') + '">Fixed build</button></div><form><div class="pair"><label>Quantity<input id="qty" type="number" step="any"></label><label>Coupon code<input id="promo" placeholder="Optional"></label></div><button class="primary">Calculate total</button></form><div class="result" aria-live="polite"></div><p id="hint" class="under"></p><div id="compare"></div></div>';
     $('#qty').value = r.quantity;
     $('#promo').value = r.promo;
     $('#old').onclick = () => switchBuild(false);
     $('#new').onclick = () => switchBuild(true);
 
     function switchBuild(v) {
+      const [q, c] = [$('#qty').value, $('#promo').value];
       fixed = v;
       filter = 'all';
-      page()
+      page();
+      $('#qty').value = q;
+      $('#promo').value = c;
+      $('form').requestSubmit();
     }
 
     function calculate() {
-      const q = $('#qty').value,
-        c = $('#promo').value,
-        actual = quote(q, c, fixed),
-        custom = q !== r.quantity || c !== r.promo;
-      $('.result').innerHTML = '<div class="line">Checkout result <b id="actual">' + money(actual) + '</b></div>' + (custom ? '<div class="muted">Custom input · saved cases are unchanged</div>' : '<div class="line">Expected <b>' + money(r.expected) + '</b></div><div class="line">Test result ' + status(actual === r.expected) + '</div>');
-      $('#hint').textContent = custom ? 'Select a scenario to reset the form.' : r.actual === r.expected ? 'The result matches the expected outcome for this scenario.' : r.id === 'C08' || r.id === 'C14' ? 'QA-01 · Delivery costs ₹49 at exactly ₹500. Switch to the fixed build to retest.' : 'QA-02 · The coupon should work regardless of letter case. Switch to the fixed build to retest.';
+      const q = $('#qty').value, c = $('#promo').value;
+      const original = price(q, c, false), corrected = price(q, c, true);
+      const actual = (fixed ? corrected : original).result;
+      const custom = q !== r.quantity || c !== r.promo;
+      const different = original.result !== corrected.result;
+      const comparison = (title, field, currency = true) => {
+        const format = x => x === undefined ? '—' : currency ? money(String(x)) : x;
+        return '<tr><th>' + title + '</th><td>' + format(original[field]) +
+               '</td><td>' + format(corrected[field]) + '</td></tr>';
+      };
+      $('.result').innerHTML = '<div class="line">Checkout result <b id="actual">' + money(actual) + '</b></div>' +
+        (custom ? '<div class="muted">Custom input · no saved expectation</div>' :
+        '<div class="line">Expected <b>' + money(r.expected) + '</b></div><div class="line">Test result ' + status(actual === r.expected) + '</div>');
+      const issue = !different ? '' : original.result === 'Invalid coupon' ?
+        'QA-02 · The original build rejects a valid coupon.' :
+        'QA-01 · The original build adds ₹49 delivery at the free shipping threshold.';
+      $('#hint').textContent = issue || (custom ? 'Both builds agree. Select a case to restore the test inputs.' :
+          actual === r.expected ? 'Both builds match the expected result.' : 'Review this discrepancy against the requirement.');
+      $('#compare').innerHTML = '<table><thead><tr><th>Price details</th><th>Original</th><th>Fixed</th></tr></thead><tbody>' +
+        comparison('Subtotal','subtotal') + comparison('Discount','discount') + comparison('Delivery','shipping') +
+        comparison('Total','result') + '</tbody></table>' +
+        '<button id="report" type="button">Download test evidence</button>';
+      $('#report').onclick = () => download((custom ? 'custom' : r.id) + '-evidence.json', JSON.stringify({
+        scenario: custom ? 'Custom' : r.id, quantity:q, coupon:c,
+        expected:custom ? null : r.expected, original, corrected, difference:issue || null
+      },null,2));
     }
-    $('form').onsubmit = e => {
-      e.preventDefault();
-      calculate()
+    $('form').onsubmit = e => { e.preventDefault(); calculate(); };
+    $('form').oninput = () => {
+      $('.result').textContent = 'Calculate to update the comparison.';
+      $('#compare').replaceChildren();
+      $('#hint').textContent = '';
     };
     calculate();
   }

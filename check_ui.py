@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from threading import Thread
 from playwright.sync_api import sync_playwright
-import csv, shutil
+import csv, shutil, json
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -44,6 +44,33 @@ def check():
                 )
             print(build, len(cases) - len(failed), "passed, failures", failed)
             assert failed == (["C08", "C11", "C14", "C15"] if build == "old" else [])
+        # A custom coupon exposes the interaction between both original bugs.
+        p.click("#old")
+        p.fill("#qty", "2")
+        p.fill("#promo", "save10")
+        p.click("form button")
+        assert p.inner_text("#actual") == "Invalid coupon"
+        p.click("#new")
+        assert p.inner_text("#actual") == "₹450"
+        assert p.input_value("#promo") == "save10"
+        with p.expect_download() as download:
+            p.click("#report")
+        report = json.loads(download.value.path().read_text())
+        assert report["corrected"] == {
+            "subtotal": 500,
+            "shipping": 0,
+            "discount": 50,
+            "result": "450",
+        }
+        assert report["expected"] is None
+        p.click("#old")
+        p.select_option("#filter", "fail")
+        assert p.locator(".item").count() == 4
+        with p.expect_download() as download:
+            p.click("#export")
+        with download.value.path().open(encoding="utf8", newline="") as f:
+            data = list(csv.DictReader(f))
+        assert len(data) == len(cases) and data[7]["actual"] == "549"
         for w in (375, 768, 1200):
             p.set_viewport_size(dict(width=w, height=760))
             assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
