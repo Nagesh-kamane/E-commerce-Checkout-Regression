@@ -1,0 +1,33 @@
+build,id,requirement,scenario,quantity,promo,expected,observed,passed
+old,C01,R1,Minimum basket,1,,299,299,True
+old,C02,R1,Empty basket,0,,Invalid quantity,Invalid quantity,True
+old,C03,R1,Negative quantity,-1,,Invalid quantity,Invalid quantity,True
+old,C04,R1,Maximum basket,5,,1250,1250,True
+old,C05,R1,Over the limit,6,,Invalid quantity,Invalid quantity,True
+old,C06,R1,Fractional units,1.5,,Invalid quantity,Invalid quantity,True
+old,C07,R1,Blank quantity,,,Invalid quantity,Invalid quantity,True
+old,C08,R2,Free delivery at threshold,2,,500,549,False
+old,C09,R2,Above free delivery threshold,3,,750,750,True
+old,C10,R3,Discount below threshold,1,SAVE10,274,274,True
+old,C11,R3,Lowercase coupon,3,save10,675,Invalid coupon,False
+old,C12,R3,Unknown coupon,3,VIP,Invalid coupon,Invalid coupon,True
+old,C13,R3,Maximum basket with discount,5,SAVE10,1125,1125,True
+old,C14,R3,Discount at delivery threshold,2,SAVE10,450,499,False
+old,C15,R3,Mixed case coupon,4,Save10,900,Invalid coupon,False
+old,C16,R3,Outer spaces ignored,3, SAVE10 ,675,675,True
+new,C01,R1,Minimum basket,1,,299,299,True
+new,C02,R1,Empty basket,0,,Invalid quantity,Invalid quantity,True
+new,C03,R1,Negative quantity,-1,,Invalid quantity,Invalid quantity,True
+new,C04,R1,Maximum basket,5,,1250,1250,True
+new,C05,R1,Over the limit,6,,Invalid quantity,Invalid quantity,True
+new,C06,R1,Fractional units,1.5,,Invalid quantity,Invalid quantity,True
+new,C07,R1,Blank quantity,,,Invalid quantity,Invalid quantity,True
+new,C08,R2,Free delivery at threshold,2,,500,500,True
+new,C09,R2,Above free delivery threshold,3,,750,750,True
+new,C10,R3,Discount below threshold,1,SAVE10,274,274,True
+new,C11,R3,Lowercase coupon,3,save10,675,675,True
+new,C12,R3,Unknown coupon,3,VIP,Invalid coupon,Invalid coupon,True
+new,C13,R3,Maximum basket with discount,5,SAVE10,1125,1125,True
+new,C14,R3,Discount at delivery threshold,2,SAVE10,450,450,True
+new,C15,R3,Mixed case coupon,4,Save10,900,900,True
+new,C16,R3,Outer spaces ignored,3, SAVE10 ,675,675,True

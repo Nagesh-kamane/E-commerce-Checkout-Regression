@@ -1,0 +1,17 @@
+id,requirement,scenario,quantity,promo,expected
+C01,R1,Minimum basket,1,,299
+C02,R1,Empty basket,0,,Invalid quantity
+C03,R1,Negative quantity,-1,,Invalid quantity
+C04,R1,Maximum basket,5,,1250
+C05,R1,Over the limit,6,,Invalid quantity
+C06,R1,Fractional units,1.5,,Invalid quantity
+C07,R1,Blank quantity,,,Invalid quantity
+C08,R2,Free delivery at threshold,2,,500
+C09,R2,Above free delivery threshold,3,,750
+C10,R3,Discount below threshold,1,SAVE10,274
+C11,R3,Lowercase coupon,3,save10,675
+C12,R3,Unknown coupon,3,VIP,Invalid coupon
+C13,R3,Maximum basket with discount,5,SAVE10,1125
+C14,R3,Discount at delivery threshold,2,SAVE10,450
+C15,R3,Mixed case coupon,4,Save10,900
+C16,R3,Outer spaces ignored,3," SAVE10 ",675
