@@ -116,9 +116,10 @@ def check():
                 p.screenshot(path="mobile.png", full_page=True)
                 p.click('[data-id="C11"]')
                 assert p.inner_text("#actual") == "Invalid coupon"
-                p.click("#back")
-                p.click("#new")
+                p.click("#case-new")
                 assert p.inner_text("#actual") == "₹675"
+                assert p.get_attribute("#new", "aria-pressed") == "true"
+                p.click("#back")
         assert not errors, errors
         browser.close()
     http.shutdown()

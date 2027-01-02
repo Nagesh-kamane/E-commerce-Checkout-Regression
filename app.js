@@ -186,6 +186,10 @@ function details(test,index,inputs) {
       <div class="row">${arrow(-1,'Previous case',!index)}${arrow(1,'Next case',index===visible.length-1)}</div>
     </div>
     <h2>${escapeHTML(test.scenario)}</h2><p class="intro">${description}</p>
+    <div class="mobile switch" role="group" aria-label="Compare case on another build">
+      <button id="case-old" aria-pressed="${!fixed}">Original build</button>
+      <button id="case-new" aria-pressed="${fixed}">Fixed build</button>
+    </div>
     <form autocomplete="off">
       <div class="fields">
         <div class="field"><label for="qty">Quantity</label>
@@ -212,6 +216,12 @@ function details(test,index,inputs) {
     const next=$('#details [data-move="'+move+'"]');
     (next.disabled?$('#details'):next).focus({preventScroll:true});
   });
+  for (const id of ['#case-old','#case-new']) {
+    $(id).onclick=()=>{
+      refresh(id==='#case-new');
+      $(id).focus({preventScroll:true});
+    };
+  }
   $('#back').onclick=()=>$('.item[aria-pressed=true]').focus();
   function loadInputs(values) {
     $('#qty').value=values.quantity;
