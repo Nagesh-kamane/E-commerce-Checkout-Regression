@@ -1,526 +1,330 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>E commerce Checkout Regression</title>
-<style>
-* {
-    box-sizing: border-box
-}
-
-body {
-    margin: 0;
-    background: #f6f7fb;
-    color: #17223d;
-    font: 14px/1.5 Arial, sans-serif;
-    --ink: #182343;
-    --sub: #52627e;
-    --grey: #dfe4ee;
-    --purple: #5144cc
-}
-
-main,
-header>div {
-    width: min(1160px, 92%);
-    margin: auto
-}
-
-header {
-    background: #141b38;
-    color: #fff
-}
-
-header>div,
-nav,
-.row,
-.brand,
-.bar,
-.line,
-.item {
-    display: flex;
-    align-items: center
-}
-
-header>div {
-    height: 70px;
-    gap: 60px
-}
-
-.brand {
-    font-size: 20px;
-    letter-spacing: -.7px;
-    font-weight: bold;
-    gap: 10px
-}
-
-.brand svg {
-    width: 31px
-}
-
-nav {
-    height: 100%;
-    gap: 20px
-}
-
-button,
-input,
-select {
-    font: inherit;
-    color: inherit;
-    border: 1px solid #d4daea;
-    border-radius: 8px;
-    background: white;
-    padding: 9px 14px
-}
-
-button,
-select {
-    cursor: pointer
-}
-
-button {
-    font-weight: 600
-}
-
-button:hover {
-    border-color: #847bed
-}
-
-button:focus-visible,
-select:focus-visible,
-input:focus-visible {
-    outline: 2px solid #7465ef;
-    outline-offset: 1px
-}
-
-nav button {
-    height: 100%;
-    background: transparent;
-    color: #bbc4da;
-    border: 0;
-    border-radius: 0;
-    border-bottom: 3px solid transparent;
-    padding: 4px 7px 0
-}
-
-nav button[aria-pressed=true] {
-    color: white;
-    border-color: #aa9aff
-}
-
-header span {
-    margin-left: auto;
-    color: #d2d8e9;
-    font-size: 12px
-}
-
-header span:before {
-    content: '◆';
-    color: #ab9cff;
-    margin-right: 8px
-}
-
-main {
-    padding: 30px 0
-}
-
-h1,
-h2,
-p,
-h3 {
-    margin: 0
-}
-
-h1 {
-    font-size: 30px;
-    letter-spacing: -1px;
-    line-height: 1.3
-}
-
-h2 {
-    font-size: 18px;
-    letter-spacing: -.5px
-}
-
-h3 {
-    font-size: 14px
-}
-
-p {
-    color: var(--sub);
-    margin-top: 5px
-}
-
-.row,
-.bar,
-.line {
-    justify-content: space-between;
-    gap: 12px
-}
-
-.row {
-    margin-bottom: 23px
-}
-
-.bar {
-    padding: 17px 20px;
-    border-bottom: 1px solid var(--grey)
-}
-
-.pill {
-    font-size: 12px;
-    display: inline-block;
-    border-radius: 6px;
-    padding: 3px 9px;
-    font-weight: 600;
-    background: #eef0fc;
-    color: var(--purple)
-}
-
-.pass {
-    color: #067459;
-    background: #dff6ee
-}
-
-.fail {
-    color: #af3545;
-    background: #ffeaed
-}
-
-.stats,
-.grid {
-    display: grid;
-    gap: 18px
-}
-
-.stats {
-    grid-template-columns: repeat(4, 1fr);
-    margin-bottom: 20px
-}
-
-.grid {
-    grid-template-columns: 1.47fr 1fr;
-    align-items: start
-}
-
-section,
-article {
-    min-width: 0;
-    background: white;
-    border: 1px solid var(--grey);
-    border-radius: 13px;
-    box-shadow: 0 2px 4px #212c4204
-}
-
-article {
-    padding: 16px 20px;
-    color: var(--sub);
-    font-size: 13px
-}
-
-article b {
-    display: block;
-    color: var(--ink);
-    font-size: 28px;
-    letter-spacing: -1px
-}
-
-article .rail {
-    height: 4px;
-    background: #edf0f7;
-    border-radius: 5px;
-    margin-top: 8px
-}
-
-article i {
-    display: block;
-    border-radius: 5px;
-    height: 100%;
-    background: #6459db
-}
-
-article:nth-child(2) i {
-    background: #179e82
-}
-
-article:nth-child(3) i {
-    background: #e5656e
-}
-
-article:last-child i {
-    background: #4796d6
-}
-
-.list {
-    max-height: 492px;
-    overflow: auto;
-    border-radius: 0 0 13px 13px
-}
-
-.item {
-    gap: 14px;
-    font-size: 13px;
-    text-align: left;
-    width: 100%;
-    border: 0;
-    border-radius: 0;
-    border-bottom: 1px solid #edf0f6;
-    padding: 15px 18px;
-    min-height: 55px
-}
-
-.item:hover,
-.item.chosen {
-    background: #f1f0ff
-}
-
-.item.chosen {
-    box-shadow: inset 3px 0 var(--purple)
-}
-
-.item .pill {
-    margin-left: auto
-}
-
-.mono,
-code,
-pre {
-    font: 12px/1.6 'Courier New', monospace
-}
-
-.mono {
-    color: var(--sub)
-}
-
-.muted {
-    font-size: 12px;
-    color: var(--sub)
-}
-
-.pad {
-    padding: 20px
-}
-
-.pad p {
-    font-size: 13px
-}
-
-.seg {
-    display: flex;
-    border: 1px solid var(--grey);
-    border-radius: 9px;
-    padding: 3px;
-    background: #eaedf5;
-    margin: 17px 0;
-    gap: 2px
-}
-
-.seg button {
-    flex: 1;
-    border: 0;
-    font-size: 13px;
-    background: transparent;
-    color: var(--sub);
-    padding: 8px
-}
-
-.seg .on {
-    color: var(--purple);
-    background: white;
-    box-shadow: 0 1px 3px #b9c4d0
-}
-
-.primary {
-    background: var(--purple);
-    border-color: var(--purple);
-    color: white;
-    width: 100%;
-    margin: 15px 0
-}
-
-.primary:hover {
-    background: #4537b4
-}
-
-.pair {
-    display: grid;
-    grid-template-columns: 1fr 1.35fr;
-    gap: 14px
-}
-
-label {
-    font-size: 13px;
-    color: var(--sub)
-}
-
-input {
-    margin-top: 4px;
-    width: 100%;
-    font-size: 15px;
-    color: var(--ink);
-    padding: 9px 10px
-}
-
-.result {
-    background: #f5f7fb;
-    border-radius: 9px;
-    padding: 14px;
-    display: grid;
-    gap: 6px
-}
-
-.result b {
-    font-size: 15px
-}
-
-.under {
-    margin-top: 16px
-}
-
-details {
-    margin-top: 15px;
-    background: white;
-    border: 1px solid var(--grey);
-    border-radius: 10px;
-    padding: 15px 19px
-}
-
-summary {
-    font-weight: bold;
-    cursor: pointer
-}
-
-details p {
-    font-size: 13px
-}
-
-.pad pre {
-    padding: 13px;
-    background: #17213c;
-    color: #e6edff;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    border-radius: 9px;
-    margin: 8px 0 15px
-}
-
-.pad code {
-    font-size: 13px
-}
-
-select {
-    font-size: 13px;
-    padding: 7px 10px
-}
-
-.small {
-    font-size: 13px
-}
-
-.numb {
-    margin-left: auto;
-    font-weight: 400;
-    color: var(--sub)
-}
-
-.numb+.pill {
-    margin: 0
-}
-
-footer {
-    margin-top: 18px;
-    font-size: 12px;
-    color: var(--sub)
-}
-
-@media(max-width:830px) {
-    .grid {
-        grid-template-columns: 1fr
-    }
-
-    .list {
-        max-height: 258px
-    }
-
-    header>div {
-        gap: 25px
-    }
-
-    .stats {
-        grid-template-columns: 1fr 1fr;
-        gap: 10px
-    }
-}
-
-@media(max-width:650px) {
-    header>div {
-        flex-wrap: wrap;
-        height: auto;
-        padding-top: 12px;
-        gap: 6px
-    }
-
-    nav {
-        order: 3;
-        width: 100%;
-        height: 46px;
-        gap: 13px
-    }
-
-    nav button {
-        font-size: 13px;
-        padding: 4px 3px 0
-    }
-
-    main {
-        padding-top: 20px
-    }
-
-    .row {
-        align-items: start;
-        flex-wrap: wrap;
-        margin-bottom: 14px
-    }
-
-    article {
-        padding: 12px 14px
-    }
-
-    h1 {
-        font-size: 25px
-    }
-
-    .item {
-        gap: 9px;
-        padding: 12px;
-        font-size: 12px
-    }
-
-    .bar,
-    .pad {
-        padding: 14px
-    }
-
-    .item .numb {
-        display: none
-    }
-
-    .numb+.pill {
-        margin-left: auto
-    }
-
-    h2 {
-        font-size: 16px
-    }
-}
-#compare table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
-#compare td,#compare th{padding:6px 3px;text-align:right;border-bottom:1px solid var(--grey);overflow-wrap:anywhere}
-#compare th:first-child{text-align:left}
-#compare tr:last-child td{font-weight:bold;color:#4334b0}
-#report{width:100%;font-size:13px;color:var(--purple)}
-.list{max-height:713px}
-@media(max-width:830px){.list{max-height:240px}}
-</style>
-<header><div><div class="brand"><svg viewBox="0 0 32 32" fill="none"><rect x="1" y="1" width="30" height="30" rx="9" fill="#8474ff"/><path d="M8 16l5 5L24 10" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>QA Studio</div><span>Practice data</span></div></header>
-<main id="app"></main>
-<script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5fe">
+  <title>Checkout regression · QA Studio</title>
+  <style>
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/plusjakartasans.ttf");
+  font-weight: 600 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter.woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("fonts/spacegrotesk.ttf");
+  font-weight: 500 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/ibmplexmono.ttf");
+  font-weight: 500;
+  font-display: swap;
+}
+:root {
+  --ink:#20243e; --muted:#606581; --violet:#5c49cf; --rule:#777ba027;
+  --line:1px solid var(--rule);
+  --heading:"Plus Jakarta Sans",Inter,sans-serif;
+  --numbers:"Space Grotesk",Inter,sans-serif;
+  --mono:"IBM Plex Mono",monospace;
+  font:14px/1.5 Inter,system-ui,sans-serif;
+  color:var(--ink);
+  background:#f2f4fc;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0; min-height:100vh; isolation:isolate}
+body::before,.waves {position:fixed; inset:0; z-index:-1; width:100%; height:100%; pointer-events:none}
+body::before {
+  content:"";
+  background:
+    radial-gradient(ellipse 46% 74% at 0 26%,#e2ddff,transparent),
+    radial-gradient(ellipse 44% 59% at 90% 5%,#daeaff,transparent),
+    radial-gradient(ellipse 40% 63% at 101% 79%,#dbf5f1,transparent),
+    radial-gradient(ellipse 45% 50% at 31% 100%,#f7e4ef,transparent),
+    #f2f3fc;
+}
+button,select,input {font:inherit; color:inherit; background:none; border:0; padding:0; min-width:0}
+button,select,a,summary {cursor:pointer; -webkit-tap-highlight-color:transparent}
+button,a {transition:background .16s,box-shadow .16s,color .16s}
+button:disabled {opacity:.37; cursor:default}
+:focus-visible {outline:3px solid #6e58e2; outline-offset:2px}
+button,a,.brand,.switch,.actions,nav,.tools,.search,.filter,.row,.pill,.refactions,.step,.eyebrow {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+}
+button,a {font-weight:550}
+a {text-decoration:none; color:var(--muted)}
+a:hover,nav button:hover,.link:hover {color:#382995}
+svg {flex-shrink:0; vertical-align:middle}
+h1,h2,p {margin:0}
+h1,h2,.brand {font-family:var(--heading); font-weight:750; letter-spacing:-.035em; line-height:1.28}
+h1 {font-size:clamp(26px,2.5vw,35px)}
+h2 {font-size:19px}
+p {color:var(--muted)}
+.wrap {width:min(1260px,92%); margin:auto}
+header {background:#ffffff85; border-bottom:1px solid #fffe; backdrop-filter:blur(22px)}
+.bar,.hero,.pager,footer,.line {display:flex; justify-content:space-between; align-items:center; gap:12px}
+.bar {min-height:70px}
+.brand {font-size:21px; gap:10px}
+nav {gap:26px; margin-right:36px}
+nav button {position:relative; height:70px; color:var(--muted); font-size:13.5px}
+nav [aria-current] {color:var(--violet)}
+nav [aria-current]::after {content:""; position:absolute; inset:auto 0 -1px; height:3px; background:#8069ec; border-radius:5px}
+.source {font-size:13px; gap:6px}
+.source svg:last-child {width:14px}
+.hero {margin:32px 0 23px; flex-wrap:wrap}
+.hero p {margin-top:5px}
+.actions {gap:12px; font-size:13px}
+.switch {padding:4px; background:#dfe2f38a; border:1px solid #fff9; border-radius:13px; gap:2px}
+.switch button {height:34px; color:#525977; padding:0 13px; border-radius:9px}
+.switch [aria-pressed=true],#paging [aria-current] {background:white; color:var(--violet); box-shadow:0 2px 7px #28205414}
+.btn,.square,.search,.filter,.step,.textinput {border:1px solid #8186af40; border-radius:11px; background:#ffffffa8}
+.btn {height:43px; font-size:13px; padding:0 16px; font-weight:600; box-shadow:0 2px 4px #2b28600a}
+.btn:hover,.square:enabled:hover {background:#fff; box-shadow:0 3px 10px #2b286014}
+.primary {background:linear-gradient(115deg,#7864ed,#5c48d6); color:white; border-color:#5345c933; box-shadow:0 4px 12px #5444cd30,inset 0 1px 1px #fff4}
+.primary:hover {background:#5440c4; box-shadow:0 5px 16px #5444cd38}
+#stats,#work,#reference {display:grid; gap:18px}
+#stats {grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:21px}
+.glass,.metric {
+  border:1px solid #fffffff7; border-radius:21px;
+  background:#ffffffad; backdrop-filter:blur(20px) saturate(120%);
+  box-shadow:0 8px 30px #393a7110,inset 0 1px 3px #ffffffba;
+}
+.metric {
+  display:flex; justify-content:space-between; align-items:center; padding:15px 20px 15px 23px;
+  background:linear-gradient(112deg,#ffffffd9,var(--tint)); min-height:115px;
+}
+.metric span {font-size:13px; font-weight:550; color:#535976}
+.metric strong {font:650 38px/1.1 var(--numbers); display:block; letter-spacing:-.045em; margin-top:6px}
+.metric svg {width:38%; max-width:94px; overflow:visible}
+#work {grid-template-columns:minmax(0,1.63fr) minmax(385px,1fr); align-items:start}
+.suite {overflow:hidden}
+.tools {padding:20px 22px; display:flex; justify-content:flex-start; gap:10px}
+.tools h2 {margin-right:auto; white-space:nowrap}
+.search,.filter {position:relative; height:38px; color:var(--muted); font-size:13px}
+.search {width:36%; padding:0 10px}
+.search input {width:100%; color:var(--ink); outline:none; height:100%}
+.search:focus-within,.filter:focus-within,.step:focus-within {outline:2px solid var(--violet)}
+.filter select {appearance:none; padding:0 30px 0 35px; font-weight:500; height:100%; width:137px; color:var(--ink)}
+.filter svg {position:absolute; pointer-events:none; left:11px}
+.filter svg:last-child {left:auto; right:9px; width:14px}
+.cols {display:grid; grid-template-columns:56px minmax(0,1fr) 19% 90px 16px; padding:0 22px; gap:8px; align-items:center}
+.labels {background:#e9eaf673; font-size:12px; height:41px; color:var(--muted); font-weight:550; border-block:var(--line)}
+#sort {justify-content:flex-start; gap:4px}
+#sort svg {width:14px}
+.item {width:100%; min-height:54px; padding-block:10px; border-bottom:var(--line); font-size:13px; font-weight:500; text-align:left}
+.item:hover {background:#fafaff}
+.item[aria-pressed=true] {background:#e9e5ffb8; box-shadow:inset 3px 0 #7863ed; color:#5038b7}
+.code,.eyebrow {font:500 12px var(--mono); color:#606484}
+.item[aria-pressed=true] .code,.link,.item[aria-pressed=true]>.arrow {color:var(--violet)}
+.item .category {font-size:12px; color:var(--muted); font-weight:450}
+.arrow {color:#9194ac}
+.pill {width:max-content; font-size:12px; line-height:1; gap:5px; padding:6px 10px; border-radius:30px; font-weight:600}
+.pass {background:#d8f6eb; color:#096a51}
+.fail {background:#ffe4e8; color:#a12d48}
+.pager,footer {font-size:12px; color:var(--muted); padding:16px 22px}
+#paging,.step {display:flex; gap:5px}
+.square,#paging button {height:32px; width:32px; border-radius:9px}
+#paging button:enabled:hover {background:#fff}
+#details,.ref {padding:23px 25px; scroll-margin:16px}
+.eyebrow {font:500 12px Inter,sans-serif}
+.eyebrow .code,.tag {padding:4px 9px; color:#5840c3; background:#ebe7ff; border-radius:7px; font:500 13px var(--mono)}
+#details h2,.ref h2 {margin:14px 0 6px; font-size:21px}
+.intro,.ref p {font-size:13px; line-height:1.6}
+.fields {display:grid; grid-template-columns:minmax(115px,.8fr) 1fr; gap:14px; margin:16px 0 12px}
+.field {font-size:12px; font-weight:550}
+.textinput,.step {width:100%; margin-top:6px; height:40px; font:500 14px Inter,sans-serif}
+.textinput {padding:0 12px}
+.step input {text-align:center; width:100%; appearance:textfield; outline:none}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button {-webkit-appearance:none}
+.step button {flex:none; width:34px; height:100%; color:var(--muted)}
+form .btn {width:100%; height:40px}
+.outcome {display:grid; grid-template-columns:1fr 1fr auto; align-items:center; margin:17px 0 12px; border-radius:14px; background:#e8eaf695; padding:14px; gap:9px}
+.outcome span:not(.pill) {font-size:12px; color:var(--muted)}
+.outcome strong {display:block; font:650 22px/1.22 var(--numbers); overflow-wrap:anywhere; margin-top:3px}
+.outcome .message {font:600 14px/1.45 Inter,sans-serif}
+.wrong {color:#bb3553}
+summary {font-weight:600; font-size:13px; padding:4px 0}
+table {font-size:12px; width:100%; text-align:right; border-collapse:collapse; margin-top:5px; font-variant-numeric:tabular-nums}
+th,td {padding:3px 0; font-weight:500}
+th:first-child {text-align:left}
+th {color:var(--muted); font-weight:450}
+td {max-width:100px}
+tbody tr:last-child>* {border-top:var(--line); padding-top:7px; font-weight:650; color:var(--ink)}
+.note {padding:10px 12px; background:#ffe8ecae; font-size:12px; color:#8f344b; margin-top:12px; border-radius:10px}
+.note button {font-weight:700; text-decoration:underline}
+.good {background:#ddf7ef; color:#135e50}
+.neutral {background:#e9eaf5; color:#4e5471}
+.evidence {margin-top:16px; flex-wrap:wrap}
+.link {font-size:12px; font-weight:600; gap:5px}
+.empty {text-align:center; color:var(--muted); padding:60px 16px}
+.empty button {display:flex; margin:14px auto}
+#reference {grid-template-columns:repeat(auto-fit,minmax(min(325px,100%),1fr))}
+.refactions {justify-content:flex-start; flex-wrap:wrap; margin-top:20px}
+.ref .btn {font:500 13px var(--mono); height:37px; padding-inline:12px}
+footer {padding-inline:4px}
+#toast:not(:empty) {position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--ink); color:white; font-size:13px; padding:12px 20px; border-radius:15px; width:max-content; max-width:90vw; box-shadow:0 8px 20px #36335a25}
+.mobile {display:none}
+
+@media(max-width:1160px) {
+  .wrap {width:94%}
+  .cols {padding-inline:16px; grid-template-columns:47px minmax(0,1fr) 15% 82px 16px}
+  .tools {padding-inline:16px}
+  #details {padding:20px}
+  .metric {padding:14px 16px}
+  .actions {gap:8px}
+}
+@media(max-width:1030px) {
+  .category {display:none}
+  .cols {grid-template-columns:45px minmax(0,1fr) 86px 16px}
+  .tools {flex-wrap:wrap}
+  .tools h2 {width:100%}
+  .search {flex:1}
+  .metric {min-height:98px}
+  #stats {gap:12px}
+  #work {grid-template-columns:minmax(0,1.2fr) minmax(345px,1fr)}
+  .metric strong {font-size:33px}
+  .hero {margin:23px 0 18px}
+  nav {gap:16px; margin:0}
+}
+@media(max-width:900px) {
+  .hero {display:grid; gap:17px}
+  #work {grid-template-columns:100%}
+  .tools h2 {width:auto}
+  .search {flex:none; width:36%}
+  .category {display:block}
+  .cols {grid-template-columns:50px minmax(0,1fr) 16% 86px 16px}
+  .mobile {display:inline-flex}
+  #details .mobile {margin-top:18px}
+  #stats {grid-template-columns:1fr 1fr}
+  .metric {padding:10px 20px}
+  .metric svg {width:75px}
+  .actions {justify-content:flex-start}
+}
+@media(max-width:740px) {
+  .bar {flex-wrap:wrap; padding-top:14px; row-gap:4px}
+  nav {order:3; width:100%; justify-content:space-between; gap:4px}
+  nav button {height:45px; font-size:12px; gap:5px}
+  nav svg {width:15px}
+  .wrap {width:92%}
+  .category {display:none}
+  .cols {grid-template-columns:42px minmax(0,1fr) 80px 15px; gap:7px}
+}
+@media(max-width:600px) {
+  .brand {font-size:19px}
+  .brand svg {width:31px}
+  .source,.hero p {font-size:12px}
+  .actions {display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .switch {grid-column:1/-1}
+  .switch button {flex:1}
+  .actions .btn {padding:0 8px; height:41px}
+  .metric {padding:10px 13px; min-height:83px; border-radius:16px}
+  .metric span {font-size:12px}
+  .metric strong {font-size:28px; margin-top:3px}
+  .metric svg {width:44%; max-width:68px}
+  #stats {gap:10px; margin-bottom:14px}
+  .tools {padding:16px 13px; gap:10px}
+  .tools h2 {width:100%}
+  .search {flex:1}
+  .search input,.textinput,.step input {font-size:16px}
+  .search input::placeholder {font-size:13px}
+  .cols {grid-template-columns:36px minmax(0,1fr) 73px; padding-inline:13px}
+  .item {font-size:12px}
+  .pill {font-size:11px; padding:6px 8px}
+  .arrow {display:none}
+  .pager {padding:12px; gap:5px}
+  #paging {gap:2px}
+  #details,.ref {padding:17px}
+  .outcome {padding:11px}
+  footer {flex-wrap:wrap; gap:4px; font-size:11px}
+}
+@media(max-width:370px) {
+  nav svg,.filter svg:first-child {display:none}
+  .filter select {padding-left:9px; width:112px}
+  .metric {padding-inline:9px}
+  .metric svg {width:38%}
+  .pager {flex-wrap:wrap}
+  .outcome {grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce) {
+  * {transition:none!important}
+}
+
+  </style>
+</head>
+<body>
+  <svg class="waves" aria-hidden="true" viewBox="0 0 1440 820" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="silk" x1="0" y1="0" x2=".85" y2=".25">
+        <stop stop-color="#baa9ff" stop-opacity=".02"/>
+        <stop offset=".56" stop-color="#fff" stop-opacity=".6"/>
+        <stop offset="1" stop-color="#edeaff" stop-opacity=".13"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#silk)" d="M-20 480C400 -80 570 900 1500 4V225C690 900 295 80 -20 730Z"/>
+    <path fill="none" stroke="white" opacity=".7" d="M-20 480C400 -80 570 900 1500 4"/>
+    <path fill="none" stroke="white" opacity=".45" d="M-20 470C400 -100 570 880 1500 -16"/>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg width="35" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <defs><linearGradient id="logo" x2=".8" y2="1"><stop stop-color="#9a8bff"/><stop offset="1" stop-color="#5140da"/></linearGradient></defs>
+          <rect x="1" y="1" width="34" height="34" rx="11" fill="url(#logo)"/>
+          <path d="m8 21 10 5 10-5M8 15l10-5 10 5-10 5z" fill="none" stroke="white" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>QA Studio
+      </div>
+      <nav aria-label="Workspace">
+        <button data-view="suite" aria-current="page"><i data-icon="grid"></i>Test suite</button>
+        <button data-view="defects"><i data-icon="bug"></i>Defects</button>
+        <button data-view="rules"><i data-icon="book"></i>Requirements</button>
+      </nav>
+      <a class="source" href="https://github.com/Nagesh-kamane/E-commerce-Checkout-Regression" target="_blank" rel="noopener"><i data-icon="code"></i>GitHub<i data-icon="out"></i></a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="hero">
+      <div><h1>Checkout regression</h1><p id="subtitle">Compare checkout totals across two builds.</p></div>
+      <div class="actions">
+        <div class="switch" role="group" aria-label="Checkout build">
+          <button id="old" aria-pressed="true">Original build</button>
+          <button id="new" aria-pressed="false">Fixed build</button>
+        </div>
+        <button class="btn" id="export" title="Export all saved cases"><i data-icon="download"></i>Export CSV</button>
+        <button class="btn primary" id="run"><i data-icon="play"></i>Run tests</button>
+      </div>
+    </div>
+    <section id="stats" aria-label="Test suite results"></section>
+    <div id="work">
+      <section class="glass suite" aria-label="Test cases">
+        <div class="tools">
+          <h2>Test cases</h2>
+          <label class="search"><i data-icon="search"></i><input type="search" id="search" placeholder="Search cases…" aria-label="Search cases"></label>
+          <label class="filter"><i data-icon="filter"></i><select id="filter" aria-label="Filter by result">
+            <option value="all">All results</option><option value="fail">Failed</option><option value="pass">Passed</option>
+          </select><i data-icon="down"></i></label>
+        </div>
+        <div class="cols labels"><button id="sort" aria-label="Sort by case ID">ID<i data-icon="sort"></i></button><span>Scenario</span><span class="category">Category</span><span>Result</span></div>
+        <div id="list"></div>
+        <div class="pager"><span id="range" aria-live="polite"></span><div id="paging"></div></div>
+      </section>
+      <section id="details" class="glass" tabindex="-1" aria-label="Case details"></section>
+    </div>
+    <section id="reference" hidden></section>
+    <footer><span id="footnote"></span><span>Local simulation · INR</span></footer>
+  </main>
+  <div id="toast" role="status"></div>
+  <script>
+'use strict';
 // Prices use whole rupees. The original build deliberately reproduces QA-01 and QA-02.
 function price(raw, code, fixed) {
   const qty = Number(raw);
@@ -540,121 +344,349 @@ function quote(raw, code, fixed) {
   return price(raw, code, fixed).result;
 }
 
-const cases = [{"id": "C01", "requirement": "R1", "scenario": "Minimum basket", "quantity": "1", "promo": "", "expected": "299"}, {"id": "C02", "requirement": "R1", "scenario": "Empty basket", "quantity": "0", "promo": "", "expected": "Invalid quantity"}, {"id": "C03", "requirement": "R1", "scenario": "Negative quantity", "quantity": "-1", "promo": "", "expected": "Invalid quantity"}, {"id": "C04", "requirement": "R1", "scenario": "Maximum basket", "quantity": "5", "promo": "", "expected": "1250"}, {"id": "C05", "requirement": "R1", "scenario": "Over the limit", "quantity": "6", "promo": "", "expected": "Invalid quantity"}, {"id": "C06", "requirement": "R1", "scenario": "Fractional units", "quantity": "1.5", "promo": "", "expected": "Invalid quantity"}, {"id": "C07", "requirement": "R1", "scenario": "Blank quantity", "quantity": "", "promo": "", "expected": "Invalid quantity"}, {"id": "C08", "requirement": "R2", "scenario": "Free delivery at threshold", "quantity": "2", "promo": "", "expected": "500"}, {"id": "C09", "requirement": "R2", "scenario": "Above free delivery threshold", "quantity": "3", "promo": "", "expected": "750"}, {"id": "C10", "requirement": "R3", "scenario": "Discount below threshold", "quantity": "1", "promo": "SAVE10", "expected": "274"}, {"id": "C11", "requirement": "R3", "scenario": "Lowercase coupon", "quantity": "3", "promo": "save10", "expected": "675"}, {"id": "C12", "requirement": "R3", "scenario": "Unknown coupon", "quantity": "3", "promo": "VIP", "expected": "Invalid coupon"}, {"id": "C13", "requirement": "R3", "scenario": "Maximum basket with discount", "quantity": "5", "promo": "SAVE10", "expected": "1125"}, {"id": "C14", "requirement": "R3", "scenario": "Discount at delivery threshold", "quantity": "2", "promo": "SAVE10", "expected": "450"}, {"id": "C15", "requirement": "R3", "scenario": "Mixed case coupon", "quantity": "4", "promo": "Save10", "expected": "900"}, {"id": "C16", "requirement": "R3", "scenario": "Outer spaces ignored", "quantity": "3", "promo": " SAVE10 ", "expected": "675"}];
-const $ = s => document.querySelector(s),
-  app = $('#app');
-let fixed = false,
-  selected = 7,
-  filter = 'all';
-const escapeHtml = v => String(v).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const money = x => x.startsWith('Invalid') ? x : '₹' + x;
-const status = pass => '<span class="pill ' + (pass ? 'pass">Pass' : 'fail">Fail') + '</span>';
+const cases = [{"id":"C01","requirement":"R1","scenario":"Minimum basket","quantity":"1","promo":"","expected":"299"},{"id":"C02","requirement":"R1","scenario":"Empty basket","quantity":"0","promo":"","expected":"Invalid quantity"},{"id":"C03","requirement":"R1","scenario":"Negative quantity","quantity":"-1","promo":"","expected":"Invalid quantity"},{"id":"C04","requirement":"R1","scenario":"Maximum basket","quantity":"5","promo":"","expected":"1250"},{"id":"C05","requirement":"R1","scenario":"Over the limit","quantity":"6","promo":"","expected":"Invalid quantity"},{"id":"C06","requirement":"R1","scenario":"Fractional units","quantity":"1.5","promo":"","expected":"Invalid quantity"},{"id":"C07","requirement":"R1","scenario":"Blank quantity","quantity":"","promo":"","expected":"Invalid quantity"},{"id":"C08","requirement":"R2","scenario":"Free delivery at threshold","quantity":"2","promo":"","expected":"500"},{"id":"C09","requirement":"R2","scenario":"Above free delivery threshold","quantity":"3","promo":"","expected":"750"},{"id":"C10","requirement":"R3","scenario":"Discount below threshold","quantity":"1","promo":"SAVE10","expected":"274"},{"id":"C11","requirement":"R3","scenario":"Lowercase coupon","quantity":"3","promo":"save10","expected":"675"},{"id":"C12","requirement":"R3","scenario":"Unknown coupon","quantity":"3","promo":"VIP","expected":"Invalid coupon"},{"id":"C13","requirement":"R3","scenario":"Maximum basket with discount","quantity":"5","promo":"SAVE10","expected":"1125"},{"id":"C14","requirement":"R3","scenario":"Discount at delivery threshold","quantity":"2","promo":"SAVE10","expected":"450"},{"id":"C15","requirement":"R3","scenario":"Mixed case coupon","quantity":"4","promo":"Save10","expected":"900"},{"id":"C16","requirement":"R3","scenario":"Outer spaces ignored","quantity":"3","promo":" SAVE10 ","expected":"675"}];
 
-function card(label, n, ratio) {
-  return '<article>' + label + '<b>' + n + '</b><div class="rail"><i style="width:' + ratio * 100 + '%"></i></div></article>'
+const $ = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const escapeHTML = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const paths = {
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  bug:'M6 13a6 6 0 1 0 12 0v-2a6 6 0 0 0-12 0zM9 6 6 3m9 3 3-3M3 8l3 2m12 0 3-2M3 13h3m12 0h3M3 19l4-3m10 0 4 3M6 11h12m-6 0v8',
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  code:'m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+  out:'M6 18 18 6M6 6h12v12',
+  download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  play:'M6 4v16l14-8z',
+  search:'M17 10A7 7 0 1 1 3 10a7 7 0 0 1 14 0zm-2 5 6 6',
+  filter:'M3 6h4m4 0h10M3 17h10m4 0h4M7 4h4v4H7zM13 15h4v4h-4z',
+  sort:'M7 20V4L3 8m4-4 4 4m6-4v16l-4-4m4 4 4-4',
+  up:'M12 20V4l-6 6m6-6 6 6',
+  reverse:'M12 4v16l-6-6m6 6 6-6',
+  down:'m6 9 6 6 6-6', right:'m9 6 6 6-6 6', left:'m15 6-6 6 6 6',
+  minus:'M5 12h14', plus:'M5 12h14M12 5v14',
+  pass:'m5 12 5 5 9-10', fail:'M6 6l12 12M6 18 18 6',
+  reset:'M4 10a8 8 0 1 1 2 8M4 4v6h6',
+  calc:'M5 2h14v20H5zM9 6h6M9 11h.5m5 0h.5M9 15h.5m5 0h.5M9 18h.5m5 0h.5'
+};
+function icon(name,size=17) {
+  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${name==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="${size<15?2.5:1.8}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+}
+all('[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon));
+
+const rules = {
+  R1:['Quantity','Enter 1 to 5 whole units at ₹250 each. Blank and fractional quantities are invalid.'],
+  R2:['Delivery','Delivery costs ₹49 below ₹500 and is free from ₹500, before discounts.'],
+  R3:['Coupons','SAVE10 takes 10% off items. Ignore case and outer spaces. Reject unknown codes.']
+};
+const issues = [
+  { id:'QA-01', level:'High', title:'Delivery charged at ₹500', cases:['C08','C14'],
+    reason:'The original build adds ₹49 at the free delivery threshold.',
+    steps:'Use two items, first without a coupon and then with SAVE10. Delivery should be free in both cases. The fix includes the exact ₹500 boundary.' },
+  { id:'QA-02', level:'Medium', title:'Valid coupon rejected', cases:['C11','C15'],
+    reason:'The original build rejects a valid coupon because of its letter case.',
+    steps:'Use three items with save10 or four with Save10. Expect 10% off. The fix converts the trimmed code to uppercase before comparison.' }
+];
+const money = value => value === undefined ? '—' : /^\d+$/.test(value) ? `₹${value}` : escapeHTML(value);
+function badge(pass) {
+  return `<span class="pill ${pass?'pass':'fail'}">${icon(pass?'pass':'fail',13)}${pass?'Passed':'Failed'}</span>`;
 }
 
-function download(name, data) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([data], {
-    type: 'text/plain'
-  }));
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+// The cards are drawn in vectors so they stay crisp at every density.
+function artwork(kind,percent) {
+  const [light,dark] = {
+    stack:['#b6acff','#7660e9'], pass:['#87ead3','#23b499'],
+    fail:['#ffb2bb','#ed697f'], ring:['#aaa5ff','#6559e9']
+  }[kind];
+  const fill = `url(#paint-${kind})`;
+  let shape;
+  if (kind==='stack') {
+    shape = [0,1,2].map(i => `<g transform="translate(0,${13*(2-i)})">
+      <path d="M13 25v5q0 3 5 5l25 13q5 2 10 0l25-13q5-2 5-5v-5" fill="${dark}" opacity=".76"/>
+      <path d="M16 22 43 8q5-2 10 0l27 14q6 3 0 6L53 42q-5 2-10 0L16 28q-6-3 0-6Z" fill="${fill}" stroke="white" stroke-opacity=".76"/>
+      <path d="M16 23 43 9q5-2 10 0l24 12" stroke="white" stroke-width="2" stroke-opacity=".42" fill="none"/>
+    </g>`).join('');
+  } else if (kind==='ring') {
+    shape = `<g fill="none" stroke-width="12">
+      <circle cx="48" cy="42" r="27" stroke="#d9daf7"/>
+      <circle cx="48" cy="41" r="27" stroke="#e8e9fc"/>
+      <circle cx="48" cy="41" r="27" stroke="${fill}" pathLength="100" stroke-dasharray="${percent} 100" transform="rotate(-90 48 41)" stroke-linecap="${percent?'round':'butt'}"/>
+      <circle cx="48" cy="41" r="32" stroke="white" stroke-opacity=".45" stroke-width="1.4"/>
+    </g>`;
+  } else {
+    shape = `<g transform="rotate(12 48 41)">
+      <ellipse cx="52" cy="42" rx="30" ry="33" fill="${dark}"/>
+      <ellipse cx="47" cy="40" rx="30" ry="33" fill="${fill}" stroke="#ffffffac" stroke-width="1.5"/>
+      <path d="M22 29Q33 2 59 13" stroke="#ffffff75" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="${kind==='pass'?'m33 41 10 10 17-22':'M37 30l20 21M57 30 37 51'}" stroke="white" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </g>`;
+  }
+  return `<svg aria-hidden="true" viewBox="0 0 96 84">
+    <defs><linearGradient id="paint-${kind}" x1=".2" y1="0" x2=".72" y2="1"><stop stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+    <radialGradient id="shadow-${kind}"><stop stop-color="${dark}" stop-opacity=".34"/><stop offset="1" stop-color="${dark}" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="48" cy="75" rx="44" ry="9" fill="url(#shadow-${kind})"/>${shape}</svg>`;
 }
 
-function page() {
-  const rows = cases.map(c => ({
-    ...c,
-    actual: quote(c.quantity, c.promo, fixed)
-  }));
-  const passed = rows.filter(r => r.expected === r.actual).length,
-    n = rows.length;
-  app.innerHTML = '<div class="row"><div><h1>' + ('Checkout regression') + '</h1><p>' + ('Reproduce checkout defects and retest the corrected build.') + '</p></div><button id="export" class="small">↓ &nbsp;Export ' + ('CSV') + '</button></div><div class="stats">' + card('Test cases', n, 1) + card('Passed', passed, passed / n) + card('Failed', n - passed, 1 - passed / n) + card('Pass rate', Math.round(100 * passed / n) + '%', passed / n) + '</div><div class="grid"><section><div class="bar"><h2>' + ('Test scenarios') + '</h2><select aria-label="Filter cases" id="filter">' + ('<option value="all">All results</option><option value="pass">Passed</option><option value="fail">Failed</option>') + '</select></div><div class="list"></div></section><section id="case"></section></div><div id="docs"></div>';
-  $('#export').onclick = () => download('checkout-' + (fixed ? 'fixed' : 'original') + '.csv', [Object.keys(rows[0]), ...rows.map(Object.values)].map(r => r.map(x => '"' + String(x).replaceAll('"','""') + '"').join(',')).join('\r\n'));
-  $('#filter').value = filter;
-  $('#filter').onchange = e => {
-    filter = e.target.value;
-    list(true)
+let fixed=false, view='suite', selected='C08', order=0, results=[], visible=[], timer;
+const perPage=8;
+function notify(message) {
+  clearTimeout(timer);
+  $('#toast').textContent=message;
+  timer=setTimeout(() => $('#toast').textContent='',3200);
+}
+function run() {
+  results=cases.map(test => {
+    const actual=quote(test.quantity,test.promo,fixed);
+    return {...test, actual, pass:actual===test.expected};
+  });
+  const total=results.length, count=results.filter(test=>test.pass).length;
+  const rate=total ? Math.round(count*100/total) : 0;
+  const cards=[
+    ['Total cases',total,'stack','#eae4ffcf'], ['Passed',count,'pass','#d6f7edc7'],
+    ['Failed',total-count,'fail','#ffe2eacf'], ['Pass rate',`${rate}%`,'ring','#e0e6ffcf']
+  ];
+  $('#stats').innerHTML=cards.map(([label,value,kind,tint])=>
+    `<article class="metric" style="--tint:${tint}"><div><span>${label}</span><strong>${value}</strong></div>${artwork(kind,rate)}</article>`
+  ).join('');
+  $('#footnote').textContent=`${fixed?'Fixed':'Original'} build · Last run ${new Date().toLocaleTimeString()}`;
+  return `${count} of ${total} tests passed`;
+}
+
+function download(file,body,type) {
+  const url=URL.createObjectURL(new Blob([body],{type}));
+  const link=document.createElement('a');
+  link.href=url;
+  link.download=file;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+
+function exportSuite() {
+  const columns=['id','requirement','scenario','quantity','promo','expected','actual','pass'];
+  const csv=value=>`"${String(value).replaceAll('"','""')}"`;
+  const lines=results.map(test=>columns.map(col=>csv(test[col])).join(','));
+  download(`checkout-${fixed?'fixed':'original'}.csv`,[columns.join(','),...lines].join('\r\n'),'text/csv;charset=utf-8');
+}
+
+function clearFilters() {
+  $('#filter').value='all';
+  $('#search').value='';
+}
+
+function arrow(direction,label,disabled=false) {
+  return `<button class="square" type="button" data-move="${direction}" aria-label="${label}" ${disabled?'disabled':''}>${icon(direction<0?'left':'right')}</button>`;
+}
+
+function renderSuite(inputs) {
+  const query=$('#search').value.trim().toLowerCase(), status=$('#filter').value;
+  visible=results.filter(test=>{
+    const text=[test.id,test.requirement,test.scenario,rules[test.requirement][0],test.promo].join(' ');
+    return (status==='all'||test.pass===(status==='pass')) && text.toLowerCase().includes(query);
+  });
+  visible.sort((a,b)=>order ? order*a.id.localeCompare(b.id) : Number(a.pass)-Number(b.pass));
+  const index=Math.max(0,visible.findIndex(test=>test.id===selected));
+  const page=Math.floor(index/perPage), pages=Math.ceil(visible.length/perPage);
+  const start=page*perPage, slice=visible.slice(start,start+perPage);
+  const current=visible[index];
+  $('#range').textContent=visible.length?`${start+1}–${start+slice.length} of ${visible.length} cases`:'0 cases';
+  $('#paging').innerHTML=pages<2?'':arrow(-1,'Previous page',!page)+
+    Array.from({length:pages},(_,i)=>`<button data-page="${i}" ${page===i?'aria-current="page"':''}>${i+1}</button>`).join('')+
+    arrow(1,'Next page',page===pages-1);
+  if (!current) {
+    $('#list').innerHTML='<div class="empty">No matching cases<button id="clear" class="btn">Clear filters</button></div>';
+    $('#clear').onclick=()=>{clearFilters();renderSuite();$('#search').focus()};
+    $('#details').innerHTML='<p class="empty">Choose a case to inspect its checkout result.</p>';
+    return;
+  }
+  selected=current.id;
+  $('#list').innerHTML=slice.map(test=>`<button class="cols item" data-id="${test.id}" aria-pressed="${selected===test.id}">
+    <span class="code">${test.id}</span><span>${escapeHTML(test.scenario)}</span>
+    <span class="category">${rules[test.requirement][0]}</span>${badge(test.pass)}
+    <span class="arrow">${icon('right',16)}</span></button>`).join('');
+  all('.item').forEach(button=>button.onclick=()=>{
+    selected=button.dataset.id;
+    renderSuite();
+    focusCase();
+  });
+  all('#paging button').forEach(button=>button.onclick=()=>{
+    const target=button.hasAttribute('data-page')?Number(button.dataset.page):page+Number(button.dataset.move);
+    selected=visible[target*perPage].id;
+    renderSuite();
+    $('.item').focus();
+  });
+  details(current,index,inputs);
+}
+
+function focusCase() {
+  if (matchMedia('(max-width:900px)').matches) {
+    $('#details').focus({preventScroll:true});
+    $('#details').scrollIntoView({block:'start'});
+  } else {
+    $('.item[aria-pressed=true]').focus({preventScroll:true});
+  }
+}
+
+function details(test,index,inputs) {
+  const [category,description]=rules[test.requirement];
+  $('#details').innerHTML=`
+    <div class="line">
+      <span class="eyebrow"><span class="code">${test.id}</span>${category} · ${test.requirement}</span>
+      <div class="row">${arrow(-1,'Previous case',!index)}${arrow(1,'Next case',index===visible.length-1)}</div>
+    </div>
+    <h2>${escapeHTML(test.scenario)}</h2><p class="intro">${description}</p>
+    <form autocomplete="off">
+      <div class="fields">
+        <div class="field"><label for="qty">Quantity</label>
+          <div class="step">
+            <button type="button" data-step="-1" aria-label="Decrease quantity">${icon('minus',16)}</button>
+            <input id="qty" type="number" step="any" inputmode="decimal" placeholder="0">
+            <button type="button" data-step="1" aria-label="Increase quantity">${icon('plus',16)}</button>
+          </div>
+        </div>
+        <label class="field">Coupon code<input class="textinput" type="text" id="promo" autocapitalize="off" spellcheck="false" placeholder="Optional"></label>
+      </div>
+      <button type="submit" class="btn primary">${icon('calc')}Calculate total</button>
+    </form>
+    <div id="comparison" aria-live="polite"></div>
+    <div class="line evidence">
+      <button class="link" id="report">${icon('download',15)}Download test evidence</button>
+      <button class="link" id="reset">${icon('reset',15)}Reset inputs</button>
+    </div>
+    <button class="link mobile" id="back">${icon('up')}Back to cases</button>`;
+  all('#details [data-move]').forEach(button=>button.onclick=()=>{
+    const move=Number(button.dataset.move);
+    selected=visible[index+move].id;
+    renderSuite();
+    const next=$('#details [data-move="'+move+'"]');
+    (next.disabled?$('#details'):next).focus({preventScroll:true});
+  });
+  $('#back').onclick=()=>$('.item[aria-pressed=true]').focus();
+  function loadInputs(values) {
+    $('#qty').value=values.quantity;
+    $('#promo').value=values.promo;
+    compare(test);
+  }
+  $('#reset').onclick=()=>loadInputs(test);
+  $('form').oninput=()=>{
+    $('#comparison').innerHTML='<div class="note neutral">Calculate to compare these inputs.</div>';
+    $('#report').disabled=true;
   };
-
-  function list(reset) {
-    const visible = rows.map((r, i) => [r, i]).filter(([r]) => filter === 'all' || filter === (r.actual === r.expected ? 'pass' : 'fail'));
-    if (visible.length && (reset || !visible.some(([, i]) => i === (selected)))) {
-      selected = visible[0][1];
-    }
-    $('.list').innerHTML = visible.map(([r, i]) => '<button class="item" data-i="' + i + '"><span class="mono">' + (r.id) + '</span>' + escapeHtml(r.scenario) + '<span class="numb">' + (r.requirement) + '</span>' + status(r.expected === r.actual) + '</button>').join('') || '<p class="pad">No cases match this filter.</p>';
-    document.querySelectorAll('.item').forEach(el => el.onclick = () => {
-      selected = +el.dataset.i;
-      detail()
-    });
-    detail();
-  }
-
-  function detail() {
-    const i = selected,
-      r = rows[i];
-    document.querySelectorAll('.item').forEach(el => el.classList.toggle('chosen', +el.dataset.i === i));
-    const panel = $('#case');
-    if (!$('.item')) {
-      panel.innerHTML = '<div class="pad">Choose another filter to inspect a test.</div>';
-      return
-    }
-    panel.innerHTML = '<div class="bar"><h2>Try checkout</h2><span class="pill">' + r.id + ' · ' + r.requirement + '</span></div><div class="pad"><h3>' + escapeHtml(r.scenario) + '</h3><p>₹250 per item · Free delivery from ₹500 before discounts.</p><div class="seg"><button id="old" class="' + (!fixed ? 'on' : '') + '">Original build</button><button id="new" class="' + (fixed ? 'on' : '') + '">Fixed build</button></div><form><div class="pair"><label>Quantity<input id="qty" type="number" step="any"></label><label>Coupon code<input id="promo" placeholder="Optional"></label></div><button class="primary">Calculate total</button></form><div class="result" aria-live="polite"></div><p id="hint" class="under"></p><div id="compare"></div></div>';
-    $('#qty').value = r.quantity;
-    $('#promo').value = r.promo;
-    $('#old').onclick = () => switchBuild(false);
-    $('#new').onclick = () => switchBuild(true);
-
-    function switchBuild(v) {
-      const [q, c] = [$('#qty').value, $('#promo').value];
-      fixed = v;
-      filter = 'all';
-      page();
-      $('#qty').value = q;
-      $('#promo').value = c;
-      $('form').requestSubmit();
-    }
-
-    function calculate() {
-      const q = $('#qty').value, c = $('#promo').value;
-      const original = price(q, c, false), corrected = price(q, c, true);
-      const actual = (fixed ? corrected : original).result;
-      const custom = q !== r.quantity || c !== r.promo;
-      const different = original.result !== corrected.result;
-      const comparison = (title, field, currency = true) => {
-        const format = x => x === undefined ? '—' : currency ? money(String(x)) : x;
-        return '<tr><th>' + title + '</th><td>' + format(original[field]) +
-               '</td><td>' + format(corrected[field]) + '</td></tr>';
-      };
-      $('.result').innerHTML = '<div class="line">Checkout result <b id="actual">' + money(actual) + '</b></div>' +
-        (custom ? '<div class="muted">Custom input · no saved expectation</div>' :
-        '<div class="line">Expected <b>' + money(r.expected) + '</b></div><div class="line">Test result ' + status(actual === r.expected) + '</div>');
-      const issue = !different ? '' : original.result === 'Invalid coupon' ?
-        'QA-02 · The original build rejects a valid coupon.' :
-        'QA-01 · The original build adds ₹49 delivery at the free shipping threshold.';
-      $('#hint').textContent = issue || (custom ? 'Both builds agree. Select a case to restore the test inputs.' :
-          actual === r.expected ? 'Both builds match the expected result.' : 'Review this discrepancy against the requirement.');
-      $('#compare').innerHTML = '<table><thead><tr><th>Price details</th><th>Original</th><th>Fixed</th></tr></thead><tbody>' +
-        comparison('Subtotal','subtotal') + comparison('Discount','discount') + comparison('Delivery','shipping') +
-        comparison('Total','result') + '</tbody></table>' +
-        '<button id="report" type="button">Download test evidence</button>';
-      $('#report').onclick = () => download((custom ? 'custom' : r.id) + '-evidence.json', JSON.stringify({
-        scenario: custom ? 'Custom' : r.id, quantity:q, coupon:c,
-        expected:custom ? null : r.expected, original, corrected, difference:issue || null
-      },null,2));
-    }
-    $('form').onsubmit = e => { e.preventDefault(); calculate(); };
-    $('form').oninput = () => {
-      $('.result').textContent = 'Calculate to update the comparison.';
-      $('#compare').replaceChildren();
-      $('#hint').textContent = '';
-    };
-    calculate();
-  }
-  list(false);
-  $('#docs').innerHTML = '<details><summary>Requirements and manual test steps</summary><p><b>R1</b> Accept 1 to 5 whole units at ₹250 each. Reject blank or invalid quantities.</p><p><b>R2</b> Charge ₹49 for delivery below ₹500. At ₹500 or more, delivery is free. Use the subtotal before discount.</p><p><b>R3</b> SAVE10 gives 10% off items. Ignore case and outer spaces. Reject unknown coupons.</p><p>Select a test, check its inputs, then calculate the total. Compare it to the expected value. Switch builds to retest the same scenario.</p></details><details><summary>Two seeded defects · four affected cases</summary><p>QA-01 affects C08 and C14. The original rule excludes the ₹500 boundary, adding ₹49 incorrectly.</p><p>QA-02 affects C11 and C15. The original coupon check rejects valid lowercase and mixed-case input.</p></details>';
+  all('[data-step]').forEach(button=>button.onclick=()=>{
+    $('#qty').value=Number($('#qty').value)+Number(button.dataset.step);
+    compare(test);
+  });
+  $('form').onsubmit=event=>{
+    event.preventDefault();
+    compare(test);
+    notify('Checkout calculated');
+  };
+  loadInputs(inputs||test);
 }
-page();
-</script></html>
+
+function compare(test) {
+  const quantity=$('#qty').value, coupon=$('#promo').value;
+  const original=price(quantity,coupon,false), corrected=price(quantity,coupon,true);
+  const actual=(fixed?corrected:original).result;
+  const expected=quantity===test.quantity && coupon===test.promo ? test.expected : null;
+  const custom=expected===null, pass=expected===actual;
+  const issue=original.result===corrected.result ? null : issues[original.result==='Invalid coupon'?1:0];
+  const hint=issue ? `<button id="issue">${issue.id}</button> · ${issue.reason}` :
+    custom ? 'Both builds agree. Custom inputs have no saved expectation.' :
+    pass ? 'Both builds match the expected result.' : 'Check this result against the requirement.';
+  const output=(label,value,id='',wrong=false)=>`<div><span>${label}</span>
+    <strong ${id?`id="${id}"`:''} class="${/^\d+$/.test(value)?'':'message'} ${wrong?'wrong':''}">${money(value)}</strong></div>`;
+  const parts=[['Subtotal','subtotal'],['Discount','discount'],['Delivery','shipping'],['Total','result']];
+  const amount=(quote,field)=>(field==='discount'&&quote.discount?'−':'')+money(quote[field]);
+  const open=!$('#comparison details')||$('#comparison details').open;
+  $('#comparison').innerHTML=`
+    <div class="outcome">${output('Expected',expected??'Unspecified')}${output('Actual',actual,'actual',!custom&&!pass)}
+      ${custom?'<span class="pill neutral">Custom</span>':badge(pass)}</div>
+    <details ${open?'open':''}><summary>Price breakdown</summary>
+      <table><thead><tr><th>Charge</th><th>Original</th><th>Fixed</th></tr></thead>
+      <tbody>${parts.map(([title,field])=>`<tr><th>${title}</th><td>${amount(original,field)}</td><td>${amount(corrected,field)}</td></tr>`).join('')}</tbody></table>
+    </details>
+    <div class="note ${custom?'neutral':pass?'good':''}">${hint}</div>`;
+  if (issue) $('#issue').onclick=()=>{
+    changeView('defects');
+    $('#'+issue.id).focus();
+  };
+  $('#report').disabled=false;
+  $('#report').onclick=()=>{
+    const evidence={scenario:custom?'Custom':test.id,quantity,coupon,expected,original,corrected,difference:issue?.id??null};
+    download(`${evidence.scenario}-evidence.json`,JSON.stringify(evidence,null,2),'application/json');
+  };
+}
+
+function reference() {
+  const cards=view==='defects' ? issues : Object.entries(rules).map(([id,[title,steps]])=>({
+    id,title,steps,cases:results.filter(test=>test.requirement===id || (id==='R2'&&test.id==='C14')).map(test=>test.id)
+  }));
+  $('#reference').innerHTML=cards.map(card=>{
+    const linked=card.cases.map(id=>results.find(test=>test.id===id));
+    const passed=linked.filter(test=>test.pass).length;
+    return `<article class="glass ref" id="${card.id}" tabindex="-1">
+      <div class="line"><span class="tag">${card.id}</span>
+      <span class="pill ${passed===linked.length?'pass':'fail'}">${passed}/${linked.length} passed</span></div>
+      <h2>${card.title}</h2>
+      ${card.level?`<p>${card.level} severity</p><br>`:''}
+      <p>${card.steps}</p>
+      <div class="refactions">${linked.map(test=>`<button class="btn" data-case="${test.id}" title="${escapeHTML(test.scenario)}">${test.id}${icon('right',14)}</button>`).join('')}</div>
+    </article>`;
+  }).join('');
+  all('[data-case]').forEach(button=>button.onclick=()=>{
+    selected=button.dataset.case;
+    clearFilters();
+    changeView('suite');
+    focusCase();
+  });
+}
+
+function changeView(target) {
+  const titles={
+    suite:['Checkout regression','Compare checkout totals across two builds.'],
+    defects:['Defect reports','Reproduce the two seeded defects using their linked cases.'],
+    rules:['Requirements','Check each rule against the cases that cover it.']
+  };
+  view=target;
+  all('nav button').forEach(button=>{
+    if (view===button.dataset.view) button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  });
+  $('h1').textContent=titles[view][0];
+  $('#subtitle').textContent=titles[view][1];
+  $('#work').hidden=view!=='suite';
+  $('#reference').hidden=view==='suite';
+  if (view==='suite') renderSuite();
+  else reference();
+}
+
+function refresh(build) {
+  const inputs=$('#qty') ? {quantity:$('#qty').value,promo:$('#promo').value} : null;
+  if (fixed!==build) $('#filter').value='all';
+  fixed=build;
+  $('#old').setAttribute('aria-pressed',String(!fixed));
+  $('#new').setAttribute('aria-pressed',String(fixed));
+  const summary=run();
+  if (view==='suite') renderSuite(inputs);
+  else reference();
+  return summary;
+}
+
+all('nav button').forEach(button=>button.onclick=()=>{if(view!==button.dataset.view) changeView(button.dataset.view)});
+$('#old').onclick=()=>refresh(false);
+$('#new').onclick=()=>refresh(true);
+$('#export').onclick=exportSuite;
+$('#run').onclick=()=>notify(refresh(fixed));
+$('#search').oninput=()=>renderSuite();
+$('#filter').onchange=()=>renderSuite();
+$('#sort').onclick=()=>{
+  order=order===0?1:order===1?-1:0;
+  $('#sort').innerHTML='ID'+icon(order===1?'up':order===-1?'reverse':'sort',14);
+  $('#sort').setAttribute('aria-label',order===1?'Sort descending':order===-1?'Show failures first':'Sort ascending');
+  selected=null;
+  renderSuite();
+};
+refresh(false);
+
+  </script>
+</body>
+</html>
